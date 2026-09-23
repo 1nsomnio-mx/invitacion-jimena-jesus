@@ -1,0 +1,47 @@
+/*
+=========================================
+Animaciones CSS
+
+Aquí iremos agregando las animaciones
+que no dependan de JavaScript.
+
+Por ejemplo:
+
+fadeIn
+
+slideUp
+
+zoom
+
+pulse
+
+etc.
+
+=========================================
+*/
+
+/* ==========================================================
+Flecha flotante
+========================================================== */
+
+@keyframes floatArrow{
+
+    0%{
+
+        transform:translateY(0px);
+
+    }
+
+    50%{
+
+        transform:translateY(12px);
+
+    }
+
+    100%{
+
+        transform:translateY(0px);
+
+    }
+
+}
