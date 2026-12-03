@@ -24,6 +24,7 @@ import { clearScreen } from "./screenManager.js";
 import { playMusic, createMusicButton } from "./music.js";
 import { createCountdown } from "../components/countdown.js";
 import { createLocation } from "../components/location.js";
+import { createItinerary } from "../components/itinerary.js";
 import { createEnding } from "../components/ending.js";
 
 // ==========================================================
@@ -176,6 +177,25 @@ function render(){
             createLocation(() => {
 
                 // Pasamos a la confirmación.
+                changeScreen("ITINERARY");
+
+            })
+
+        );
+
+    break;
+    
+    // ======================================================
+    // ITINERARIO
+    // ======================================================
+
+    case "ITINERARY":
+
+        app.appendChild(
+
+            createItinerary(() => {
+
+             // Pasamos a la pantalla final.
                 changeScreen("ENDING");
 
             })
@@ -183,7 +203,6 @@ function render(){
         );
 
     break;
-
 
     // ======================================================
     // CONFIRMACIÓN

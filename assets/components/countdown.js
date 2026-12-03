@@ -222,29 +222,17 @@ export function createCountdown(onContinue) {
 
 // Creamos el contenido de las dos columnas.
 ceremonyPlace.innerHTML = `
-    <div class="ceremony-parents">
-
-        <div class="parent-name">
-            Martha Briones Martínez
-        </div>
-
-        <div class="parents-heart">
-            ♥
-        </div>
-
-        <div class="parent-name">
-            Rocio Palma <br>López
-        </div>
-
-        <div class="parent-name">
-            Ángel Martínez Reyes
-        </div>
-
-        <div class="parent-name">
-            Hermilo Moreno Velázquez
-        </div>
-
-    </div>
+        Martha Briones Martínez
+        <br>
+        ♥
+        <br>
+        Ángel Martínez Reyes
+        <br><br><br>
+        Rocio Palma López
+        <br>
+        ♥
+        <br>
+        Hermilo Moreno Velázquez
 `;
 
     const heart3 = document.createElement("img");
@@ -259,7 +247,7 @@ ceremonyPlace.innerHTML = `
     ceremonyPlace2.innerHTML = `
         Agustina Adelaida López Guadarrama
         <br>
-        &
+        ♥
         <br>
         Enrique Tomás Palma Mundo
         <br>

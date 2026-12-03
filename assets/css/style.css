@@ -1438,6 +1438,270 @@ COUNTDOWN
 }
 
 
+/* ==========================================================
+   FORMULARIO DE CONFIRMACIÓN DE ASISTENCIA
+   ========================================================== */
+
+/* Contenedor principal del formulario */
+.ending-form {
+
+    display: none;
+
+    width: 100%;
+
+    max-width: 450px;
+
+    margin: 40px auto 0;
+
+    padding: 30px;
+
+    background: var(--secondary);
+
+    border-radius: 18px;
+
+    text-align: left;
+
+    box-sizing: border-box;
+}
+
+/* El formulario se mostrará cuando tenga esta clase */
+.ending-form.visible {
+
+    display: block;
+
+    animation: endingFormAppear 0.5s ease;
+}
+
+/* Animación de aparición */
+@keyframes endingFormAppear {
+
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Título del formulario */
+.ending-form-title {
+
+    font-family: var(--font-main);
+
+    font-size: 1.5rem;
+
+    font-weight: 400;
+
+    text-align: center;
+
+    margin-bottom: 20px;
+}
+
+/* Etiquetas */
+.ending-form label {
+
+    display: block;
+
+    margin-bottom: 8px;
+
+    color: var(--text);
+
+    font-size: 0.95rem;
+}
+
+/* Campos de texto */
+.ending-form input {
+
+    width: 100%;
+
+    padding: 12px;
+
+    margin-bottom: 18px;
+
+    border: 1px solid rgba(74, 64, 61, 0.2);
+
+    border-radius: 10px;
+
+    background: white;
+
+    font-family: var(--font-main);
+
+    font-size: 1rem;
+
+    box-sizing: border-box;
+}
+
+/* Botón de consulta */
+.ending-submit {
+
+    display: block;
+
+    width: 100%;
+
+    padding: 13px;
+
+    border: none;
+
+    border-radius: 25px;
+
+    background: var(--primary);
+
+    color: var(--text);
+
+    font-family: var(--font-main);
+
+    font-size: 1rem;
+
+    cursor: pointer;
+}
+
+/* Mensajes de respuesta */
+.ending-feedback {
+
+    margin-top: 18px;
+
+    text-align: center;
+
+    font-size: 0.95rem;
+
+    line-height: 1.6;
+}
+
+/* Adaptación a dispositivos pequeños */
+@media (max-width: 480px) {
+
+    .ending-form {
+
+        padding: 22px;
+
+    }
+
+    .ending-title {
+
+        font-size: 2.1rem;
+
+    }
+
+}
+
+
+/* ==========================================================
+   CONTADOR DE ASISTENTES
+   ========================================================== */
+
+/* Panel donde se selecciona la cantidad de asistentes */
+.ending-attendance {
+    width: 100%;
+    margin-top: 30px;
+    text-align: center;
+}
+
+/* Espacio entre los botones y el número */
+.ending-counter {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    margin: 25px 0;
+}
+
+/* Botones de más y menos */
+.ending-counter-button {
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--primary);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--primary);
+    font-family: var(--font-main);
+    font-size: 1.8rem;
+    font-weight: 400;
+    cursor: pointer;
+    transition: background 0.3s ease,
+                color 0.3s ease,
+                transform 0.3s ease;
+}
+
+/* Efecto al pasar el cursor */
+.ending-counter-button:hover:not(:disabled) {
+    background: var(--primary);
+    color: white;
+    transform: scale(1.05);
+}
+
+/* Botones desactivados */
+.ending-counter-button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+/* Número de asistentes */
+.ending-count {
+    min-width: 35px;
+    font-size: 2rem;
+    color: var(--text);
+    font-family: var(--font-main);
+}
+
+/* Mensajes del panel */
+.ending-attendance .ending-feedback {
+    margin: 15px 0;
+}
+
+/* Adaptación para celulares */
+@media (max-width: 480px) {
+
+    .ending-counter {
+        gap: 25px;
+    }
+
+    .ending-counter-button {
+        width: 44px;
+        height: 44px;
+    }
+
+    .ending-count {
+        font-size: 1.8rem;
+    }
+
+}
+
+/* =========================================
+   ESTADO DE CONFIRMACIÓN DE ASISTENCIA
+   ========================================= */
+
+.ending-status {
+    display: inline-block;
+    margin: 15px 0;
+    padding: 8px 18px;
+    border-radius: 30px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+
+/* Invitación todavía sin respuesta */
+.ending-status.pending {
+    background: #f5eee3;
+    color: #987544;
+}
+
+/* Familia que confirmó asistencia */
+.ending-status.confirmed {
+    background: #e8f1e9;
+    color: #527458;
+}
+
+/* Familia que indicó que no asistirá */
+.ending-status.declined {
+    background: #f5e8e9;
+    color: #a15f68;
+}
+
+
 /* ======================================================
    BOTONES
    ====================================================== */
@@ -1526,4 +1790,368 @@ COUNTDOWN
     transform: scale(1.05);
 
     box-shadow: 0 6px 18px rgba(74, 64, 61, 0.18);
+}
+
+
+/* ==========================================================
+   ITINERARIO
+   ----------------------------------------------------------
+   Línea del tiempo central del día.
+   ========================================================== */
+
+.itinerary {
+
+    min-height: 100vh;
+
+    background: #f8f5f0;
+
+    color: #4a403d;
+
+    padding: 80px 20px;
+
+}
+
+
+/* ==========================================================
+   CONTENEDOR
+   ========================================================== */
+
+.itinerary-container {
+
+    width: 100%;
+
+    max-width: 800px;
+
+    margin: 0 auto;
+
+    text-align: center;
+
+}
+
+
+/* ==========================================================
+   TÍTULO PRINCIPAL
+   ========================================================== */
+.welcome-ornament2 {
+
+    /* La imagen ocupará como máximo el 90% del contenedor. */
+    width: 90%;
+
+    /* Evitamos que la imagen crezca demasiado. */
+    max-width: 420px;
+
+    /* Conserva sus proporciones originales. */
+    height: auto;
+
+    /* Se comporta como elemento de bloque. */
+    display: block;
+
+    /*
+     * Centrado horizontal.
+     *
+     * auto a izquierda y derecha hace que
+     * ambos espacios sean iguales.
+     */
+    margin-left: auto;
+    margin-right: auto;
+
+    /* Separación respecto al texto. */
+    margin-bottom: 20px;
+    margin-top: 1px;
+
+    filter:
+        brightness(0)
+        saturate(100%)
+        invert(78%)
+        sepia(15%)
+        saturate(350%)
+        hue-rotate(305deg)
+        brightness(90%)
+        contrast(85%);
+}
+
+
+.itinerary-main-title {
+
+    font-family: "Ibarra Real Nova", serif;
+
+    font-size: 2.8rem;
+
+    font-weight: 400;
+
+    color: #4a403d;
+    margin-top: 0px;
+    margin-bottom: 30px;
+
+}
+
+
+/* ==========================================================
+   LÍNEA DEL TIEMPO
+   ========================================================== */
+
+.itinerary-timeline {
+
+    position: relative;
+
+    width: 100%;
+
+}
+
+
+/*
+ * Línea vertical central.
+ */
+
+.itinerary-timeline::before {
+
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+
+    bottom: 0;
+
+    left: 50%;
+
+    width: 1px;
+
+    background: #d8b4b8;
+
+    transform: translateX(-50%);
+
+}
+
+
+/* ==========================================================
+   ACTIVIDAD
+   ========================================================== */
+
+.itinerary-item {
+
+    position: relative;
+
+    display: grid;
+
+    grid-template-columns: 1fr 40px 1fr;
+
+    align-items: center;
+
+    min-height: 180px;
+
+}
+
+
+/* ==========================================================
+   CONTENIDO
+   ========================================================== */
+
+.itinerary-content {
+
+    width: 100%;
+
+    max-width: 280px;
+
+}
+
+
+/* ==========================================================
+   POSICIÓN IZQUIERDA
+   ========================================================== */
+
+.itinerary-item.left .itinerary-content {
+
+    grid-column: 1;
+
+    justify-self: end;
+
+    text-align: right;
+
+    padding-right: 25px;
+
+}
+
+
+/* ==========================================================
+   POSICIÓN DERECHA
+   ========================================================== */
+
+.itinerary-item.right .itinerary-content {
+
+    grid-column: 3;
+
+    justify-self: start;
+
+    text-align: left;
+
+    padding-left: 25px;
+
+}
+
+
+/* ==========================================================
+   MARCADOR CENTRAL
+   ========================================================== */
+
+.itinerary-marker {
+
+    grid-column: 2;
+
+    grid-row: 1;
+
+    width: 14px;
+
+    height: 14px;
+
+    border: 2px solid #d8b4b8;
+
+    background: #f8f5f0;
+
+    border-radius: 50%;
+
+    justify-self: center;
+
+    z-index: 2;
+
+}
+
+
+/* ==========================================================
+   HORA
+   ========================================================== */
+
+.itinerary-time {
+
+    display: block;
+
+    font-family: "Ibarra Real Nova", serif;
+
+    font-size: 1rem;
+
+    color: #756967;
+
+    letter-spacing: 0.04em;
+
+    margin-bottom: 6px;
+
+}
+
+
+/* ==========================================================
+   TÍTULO DE ACTIVIDAD
+   ========================================================== */
+
+.itinerary-title {
+
+    font-family: "Ibarra Real Nova", serif;
+
+    font-size: 1.4rem;
+
+    font-weight: 400;
+
+    color: #4a403d;
+
+    margin-bottom: 8px;
+
+}
+
+
+/* ==========================================================
+   DESCRIPCIÓN
+   ========================================================== */
+
+.itinerary-description {
+
+    font-family: "Ibarra Real Nova", serif;
+
+    font-size: 1rem;
+
+    line-height: 1.6;
+
+    color: #756967;
+
+    margin: 0;
+
+}
+
+
+/* ==========================================================
+   IMAGEN
+   ========================================================== */
+
+.itinerary-image {
+
+    display: block;
+
+    width: 100%;
+
+    max-width: 130px;
+
+    height: 100px;
+
+    object-fit: contain;
+
+    margin-bottom: 12px;
+
+}
+
+
+/* ==========================================================
+   ALINEACIÓN DE IMAGEN
+   ========================================================== */
+
+.itinerary-item.left .itinerary-image {
+
+    margin-left: auto;
+
+}
+
+
+.itinerary-item.right .itinerary-image {
+
+    margin-right: auto;
+
+}
+
+
+/* ==========================================================
+   BOTÓN
+   ========================================================== */
+
+.itinerary-button {
+
+    margin-top: 70px;
+
+    padding: 12px 32px;
+
+    border: none;
+
+    border-radius: 30px;
+
+    background: #d8b4b8;
+
+    color: #4a403d;
+
+    font-family: "Ibarra Real Nova", serif;
+
+    font-size: 1.1rem;
+
+    cursor: pointer;
+
+    transition:
+
+        transform 0.3s ease,
+
+        box-shadow 0.3s ease;
+
+}
+
+
+.itinerary-button:hover {
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.10);
+
 }
