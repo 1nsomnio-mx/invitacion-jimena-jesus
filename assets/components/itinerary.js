@@ -1,3 +1,4 @@
+
 /**
  * ==========================================================
  * COMPONENTE ITINERARIO
@@ -13,11 +14,97 @@
  * - Imagen opcional
  * - Posición izquierda o derecha
  *
- * La información se controla desde un arreglo,
- * por lo que posteriormente será muy sencillo
- * modificar el itinerario.
+ * Además, cada elemento aparecerá progresivamente
+ * conforme el usuario se desplace por la pantalla.
+ *
  * ==========================================================
  */
+
+
+/**
+ * ==========================================================
+ * OBSERVADOR DE ANIMACIONES AL HACER SCROLL
+ * ==========================================================
+ *
+ * Detecta cuándo los elementos entran en la pantalla
+ * y les agrega la clase "visible".
+ *
+ * Los elementos que tendrán animación deben incluir:
+ *
+ * reveal-on-scroll
+ *
+ * Una vez visibles, reciben:
+ *
+ * visible
+ *
+ * Después dejamos de observarlos para evitar
+ * que la animación se repita.
+ *
+ * ==========================================================
+ */
+
+function observeRevealElements(container) {
+
+    // Comprobamos que el navegador tenga soporte
+    // para IntersectionObserver.
+    if (!("IntersectionObserver" in window)) {
+
+        // Si no existe soporte, mostramos directamente
+        // todos los elementos para evitar que queden ocultos.
+        const elements = container.querySelectorAll(".reveal-on-scroll");
+
+        elements.forEach((element) => {
+
+            element.classList.add("visible");
+
+        });
+
+        return;
+
+    }
+
+
+    // Creamos el observador.
+    const observer = new IntersectionObserver((entries) => {
+
+        entries.forEach((entry) => {
+
+            // Comprobamos si el elemento está entrando
+            // en el área visible de la pantalla.
+            if (entry.isIntersecting) {
+
+                // Activamos la animación.
+                entry.target.classList.add("visible");
+
+                // Dejamos de observar el elemento
+                // una vez que ya apareció.
+                observer.unobserve(entry.target);
+
+            }
+
+        });
+
+    }, {
+
+        // El elemento necesita tener al menos 12%
+        // de visibilidad para activar su aparición.
+        threshold: 0.12
+
+    });
+
+
+    // Buscamos todos los elementos que tendrán animación.
+    const elements = container.querySelectorAll(".reveal-on-scroll");
+
+
+    // Registramos los elementos en el observador.
+    elements.forEach((element) => {
+
+        observer.observe(element);
+
+    });
+
+}
 
 
 /**
@@ -34,7 +121,10 @@
  * "left"
  * "right"
  *
- * La imagen es opcional. con None
+ * La imagen es opcional.
+ * Si no se necesita una imagen, podemos utilizar null.
+ *
+ * ==========================================================
  */
 
 const itineraryData = [
@@ -110,6 +200,7 @@ const itineraryData = [
         image: "assets/img/icono_fiesta.png",
         side: "left"
     }
+
 ];
 
 
@@ -121,11 +212,14 @@ const itineraryData = [
  * Esta función recibe la información de una actividad
  * y construye todos sus elementos HTML.
  *
- * De esta manera no tenemos que escribir manualmente
- * cada actividad.
+ * La animación se aplica al elemento principal
+ * para que el contenido y el marcador aparezcan juntos.
+ *
+ * ==========================================================
  */
 
 function createItineraryItem(item) {
+
 
     // ======================================================
     // ELEMENTO PRINCIPAL
@@ -133,21 +227,14 @@ function createItineraryItem(item) {
 
     const element = document.createElement("article");
 
+    // Clase principal del diseño.
     element.className = "itinerary-item";
 
-    /*
-     * Agregamos la posición como clase.
-     *
-     * Ejemplo:
-     *
-     * itinerary-item left
-     *
-     * o
-     *
-     * itinerary-item right
-     */
-
+    // Agregamos la posición izquierda o derecha.
     element.classList.add(item.side);
+
+    // Agregamos la clase que activa la animación.
+    element.classList.add("reveal-on-scroll");
 
 
     // ======================================================
@@ -262,9 +349,18 @@ function createItineraryItem(item) {
  * ==========================================================
  *
  * Esta es la función que utilizará app.js.
+ *
+ * @param {Function} onContinue
+ * Función que permite continuar a la siguiente pantalla.
+ *
+ * @returns {HTMLElement}
+ * Devuelve la sección completa del itinerario.
+ *
+ * ==========================================================
  */
 
 export function createItinerary(onContinue) {
+
 
     // ======================================================
     // SECCIÓN PRINCIPAL
@@ -284,17 +380,24 @@ export function createItinerary(onContinue) {
     const container = document.createElement("div");
 
     container.className = "itinerary-container";
+
+
     // ======================================================
-    // TÍTULO
+    // FLORITURA
     // ======================================================
+
     const ornamental_a = document.createElement("img");
-    // Indicamos la ruta donde se encuentra nuestra floritura.
+
+    // Ruta de la imagen ornamental.
     ornamental_a.src = "assets/img/chatgpt.png";
-    // Texto alternativo para accesibilidad.
+
     ornamental_a.alt = "Detalle ornamental";
-    // Asignamos una clase CSS para poder controlar su tamaño, posición y separación.
-    ornamental_a.className = "welcome-ornament2";
-    
+
+    ornamental_a.classList.add(
+        "welcome-ornament2",
+        "reveal-on-scroll"
+    );
+
 
     // ======================================================
     // TÍTULO
@@ -305,6 +408,9 @@ export function createItinerary(onContinue) {
     title.className = "itinerary-main-title";
 
     title.textContent = "Itinerario";
+
+    // Activamos la animación del título.
+    title.classList.add("reveal-on-scroll");
 
 
     // ======================================================
@@ -322,8 +428,10 @@ export function createItinerary(onContinue) {
 
     itineraryData.forEach((item) => {
 
+        // Creamos una actividad.
         const activity = createItineraryItem(item);
 
+        // La agregamos a la línea del tiempo.
         timeline.appendChild(activity);
 
     });
@@ -341,9 +449,17 @@ export function createItinerary(onContinue) {
 
     button.textContent = "Continuar";
 
+    // El botón también aparecerá al llegar al final.
+    button.classList.add("reveal-on-scroll");
+
+
+    // ======================================================
+    // EVENTO DEL BOTÓN
+    // ======================================================
 
     button.addEventListener("click", () => {
 
+        // Comprobamos que recibimos una función válida.
         if (typeof onContinue === "function") {
 
             onContinue();
@@ -356,7 +472,9 @@ export function createItinerary(onContinue) {
     // ======================================================
     // CONSTRUIMOS LA SECCIÓN
     // ======================================================
+
     container.appendChild(ornamental_a);
+
     container.appendChild(title);
 
     container.appendChild(timeline);
@@ -364,6 +482,22 @@ export function createItinerary(onContinue) {
     container.appendChild(button);
 
     section.appendChild(container);
+
+
+    // ======================================================
+    // ACTIVAMOS LAS ANIMACIONES
+    // ======================================================
+
+    // El observador detectará:
+    //
+    // - Floritura.
+    // - Título.
+    // - Cada actividad del itinerario.
+    // - Botón Continuar.
+    //
+    // Cada elemento aparecerá cuando entre en pantalla.
+
+    observeRevealElements(container);
 
 
     // ======================================================

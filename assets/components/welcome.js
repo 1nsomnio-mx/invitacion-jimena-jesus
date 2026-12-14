@@ -90,7 +90,7 @@ button.addEventListener("click", () => {
 
         }
 
-    },1000);
+    },10);
 
 });
 

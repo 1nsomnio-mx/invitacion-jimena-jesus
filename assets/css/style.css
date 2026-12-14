@@ -2155,3 +2155,75 @@ COUNTDOWN
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.10);
 
 }
+
+
+/* ==========================================================
+   ITINERARIO - APARICIÓN PROGRESIVA AL HACER SCROLL
+   ========================================================== */
+
+/* Estado inicial de cada actividad */
+.itinerary-item.reveal-on-scroll {
+
+    opacity: 0;
+
+    transform: translateY(45px);
+
+    transition:
+        opacity 900ms ease,
+        transform 900ms ease;
+
+}
+
+/* Estado visible de cada actividad */
+.itinerary-item.reveal-on-scroll.visible {
+
+    opacity: 1;
+
+    transform: translateY(0);
+
+}
+
+
+/* ==========================================================
+   FLORITURA, TÍTULO Y BOTÓN
+   ========================================================== */
+
+.itinerary-container > .reveal-on-scroll {
+
+    opacity: 0;
+
+    transform: translateY(25px);
+
+    transition:
+        opacity 900ms ease,
+        transform 900ms ease;
+
+}
+
+.itinerary-container > .reveal-on-scroll.visible {
+
+    opacity: 1;
+
+    transform: translateY(0);
+
+}
+
+
+/* ==========================================================
+   ACCESIBILIDAD
+   ========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .itinerary-item.reveal-on-scroll,
+    .itinerary-container > .reveal-on-scroll {
+
+        opacity: 1;
+
+        transform: none;
+
+        transition: none;
+
+    }
+
+}

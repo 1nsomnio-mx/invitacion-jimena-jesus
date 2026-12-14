@@ -12,6 +12,7 @@
  * - Contador de asistentes.
  * - Registro y actualización de confirmaciones.
  * - Indicador visual del estado de asistencia.
+ * - Animación de confeti al confirmar asistencia.
  * - Validaciones y manejo de errores.
  * ==========================================================
  */
@@ -20,7 +21,155 @@
 import { supabase } from "../js/supabase.js";
 
 
+/**
+ * ==========================================================
+ * ANIMACIÓN DE CONFETI
+ * ==========================================================
+ *
+ * Se ejecuta cuando Supabase confirma correctamente
+ * el registro de una familia con uno o más asistentes.
+ *
+ * Colores:
+ * - Rosa empolvado
+ * - Dorado
+ * - Blanco
+ *
+ * Incluye partículas tradicionales y corazones.
+ * ==========================================================
+ */
+
+function lanzarConfetiAsistencia() {
+
+    // Comprobamos que la función se haya ejecutado.
+    console.log("🎉 Se ejecutó lanzarConfetiAsistencia()");
+
+    // Comprobamos que la biblioteca esté disponible.
+    if (typeof window.confetti !== "function") {
+
+        console.warn("La biblioteca de confeti no está disponible.");
+
+        return;
+    }
+
+    // Guardamos una referencia a la biblioteca.
+    const confetti = window.confetti;
+
+
+    // ======================================================
+    // COLORES DE LA INVITACIÓN
+    // ======================================================
+
+    const colores = [
+        "#D8A7B1", // Rosa empolvado
+        "#B38B59", // Dorado
+        "#FFFFFF", // Blanco
+        "#EBC9CF", // Rosa claro
+        "#C6A477"  // Dorado suave
+    ];
+
+
+    // ======================================================
+    // CONFIGURACIÓN GENERAL
+    // ======================================================
+
+    const configuracion = {
+
+        colors: colores,
+        particleCount: 45,
+        spread: 65,
+        startVelocity: 42,
+        gravity: 0.9,
+        decay: 0.91,
+        ticks: 220,
+        scalar: 0.85,
+        disableForReducedMotion: true,
+        zIndex: 9999
+
+    };
+
+
+    // ======================================================
+    // EXPLOSIÓN DESDE EL LADO IZQUIERDO
+    // ======================================================
+
+    confetti({
+
+        ...configuracion,
+
+        angle: 60,
+
+        origin: {
+            x: 0,
+            y: 0.55
+        }
+
+    });
+
+
+    // ======================================================
+    // EXPLOSIÓN DESDE EL LADO DERECHO
+    // ======================================================
+
+    confetti({
+
+        ...configuracion,
+
+        angle: 120,
+
+        origin: {
+            x: 1,
+            y: 0.55
+        }
+
+    });
+
+
+    // ======================================================
+    // CORAZONES
+    // ======================================================
+
+    // Creamos una partícula personalizada con forma de corazón.
+    const corazon = confetti.shapeFromText({
+
+        text: "♥",
+        scalar: 1.5,
+        color: "#D8A7B1"
+
+    });
+
+
+    // Lanzamos los corazones desde el centro.
+    confetti({
+
+        particleCount: 16,
+        shapes: [corazon],
+        spread: 100,
+        startVelocity: 30,
+        gravity: 0.85,
+        ticks: 220,
+        scalar: 1.1,
+
+        origin: {
+            x: 0.5,
+            y: 0.55
+        },
+
+        disableForReducedMotion: true,
+        zIndex: 9999
+
+    });
+
+}
+
+
+/**
+ * ==========================================================
+ * CREAR COMPONENTE ENDING
+ * ==========================================================
+ */
+
 export function createEnding() {
+
 
     // ======================================================
     // SECCIÓN PRINCIPAL
@@ -466,12 +615,14 @@ export function createEnding() {
 
             // Guardamos los datos de la invitación y su respuesta anterior.
             invitacionActual = {
+
                 codigo: codigo,
                 nombre: data.nombre,
                 boletos_asignados: Number(data.boletos_asignados),
                 tiene_confirmacion: data.tiene_confirmacion === true,
                 asistentes_confirmados: Number(data.asistentes_confirmados ?? 0),
                 estado: data.estado
+
             };
 
             // Validamos que la respuesta anterior esté dentro del límite.
@@ -509,6 +660,16 @@ export function createEnding() {
             // Actualizamos el indicador visual.
             actualizarEstadoVisual();
 
+
+            // ==================================================
+            // IMPORTANTE:
+            // Aquí NO lanzamos confeti.
+            //
+            // Esta parte solamente consulta la invitación.
+            // La celebración se ejecuta después del registro.
+            // ==================================================
+
+
             // Cambiamos el texto según si la familia ya había respondido.
             attendanceButton.textContent = invitacionActual.tiene_confirmacion
                 ? "Actualizar mi respuesta"
@@ -534,6 +695,8 @@ export function createEnding() {
         } catch (error) {
 
             // Mostramos un mensaje comprensible.
+            console.error("Error al consultar la invitación:", error);
+
             feedback.textContent = obtenerMensajeError(error, "consulta");
 
         } finally {
@@ -610,6 +773,11 @@ export function createEnding() {
 
             }
 
+
+            // ==================================================
+            // ACTUALIZAR DATOS LOCALES
+            // ==================================================
+
             // Actualizamos los datos locales después de guardar correctamente.
             invitacionActual.tiene_confirmacion = true;
             invitacionActual.asistentes_confirmados = data.asistentes;
@@ -618,10 +786,54 @@ export function createEnding() {
             // Actualizamos el indicador visual.
             actualizarEstadoVisual();
 
-            // Cambiamos el texto del botón.
+
+            // ==================================================
+            // CELEBRACIÓN DE CONFIRMACIÓN
+            // ==================================================
+
+            // IMPORTANTE:
+            // Este bloque se ejecuta DESPUÉS de que Supabase
+            // confirma que el registro fue exitoso.
+            //
+            // Si hay uno o más asistentes, lanzamos confeti.
+            // Si seleccionaron cero, no lanzamos confeti.
+
+            console.log("Respuesta registrada correctamente:", data);
+
+            if (Number(data.asistentes) > 0) {
+
+                console.log("¡Lanzando confeti!");
+
+                try {
+
+                    lanzarConfetiAsistencia();
+
+                } catch (errorConfeti) {
+
+                    // Un error de animación no debe afectar
+                    // la confirmación que ya se guardó.
+                    console.error("Error al ejecutar el confeti:", errorConfeti);
+
+                }
+
+            } else {
+
+                console.log("No se lanzó confeti porque no hay asistentes.");
+
+            }
+
+
+            // ==================================================
+            // ACTUALIZAR BOTÓN
+            // ==================================================
+
             attendanceButton.textContent = "Actualizar mi respuesta";
 
-            // Mostramos el resultado de la confirmación.
+
+            // ==================================================
+            // MOSTRAR RESULTADO
+            // ==================================================
+
             if (data.estado === "No asistirá") {
 
                 attendanceFeedback.textContent =
@@ -637,6 +849,8 @@ export function createEnding() {
         } catch (error) {
 
             // Mostramos el error si no fue posible registrar.
+            console.error("Error al registrar la confirmación:", error);
+
             attendanceFeedback.textContent =
                 obtenerMensajeError(error, "registro");
 

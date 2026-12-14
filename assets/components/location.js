@@ -1,3 +1,4 @@
+
 /**
  * ==========================================================
  * COMPONENTE LOCATION
@@ -17,12 +18,94 @@
  *
  * ==========================================================
  */
+
+
+/**
+ * ==========================================================
+ * OBSERVADOR DE ANIMACIONES AL DESPLAZARSE
+ * ==========================================================
+ *
+ * Detecta cuándo los elementos entran en la pantalla
+ * y activa su animación de aparición.
+ *
+ * Los elementos deben tener la clase:
+ *
+ * reveal-on-scroll
+ *
+ * Cuando son visibles, reciben la clase:
+ *
+ * visible
+ *
+ * ==========================================================
+ */
+
+function observeRevealElements(container) {
+
+    // Comprobamos que el navegador tenga soporte
+    // para IntersectionObserver.
+    if (!("IntersectionObserver" in window)) {
+
+        // Si no existe soporte, mostramos los elementos
+        // directamente para evitar que queden ocultos.
+        const elements = container.querySelectorAll(".reveal-on-scroll");
+
+        elements.forEach((element) => {
+            element.classList.add("visible");
+        });
+
+        return;
+    }
+
+
+    // Creamos el observador de elementos.
+    const observer = new IntersectionObserver((entries) => {
+
+        entries.forEach((entry) => {
+
+            // Comprobamos si el elemento está entrando
+            // en el área visible de la pantalla.
+            if (entry.isIntersecting) {
+
+                // Activamos su animación de aparición.
+                entry.target.classList.add("visible");
+
+                // Dejamos de observarlo después de aparecer.
+                // Así evitamos que se repita la animación.
+                observer.unobserve(entry.target);
+
+            }
+
+        });
+
+    }, {
+
+        // El elemento necesita tener al menos 10%
+        // de visibilidad para activar la animación.
+        threshold: 0.10
+
+    });
+
+
+    // Buscamos todos los elementos que tendrán animación.
+    const elements = container.querySelectorAll(".reveal-on-scroll");
+
+
+    // Registramos cada elemento en el observador.
+    elements.forEach((element) => {
+
+        observer.observe(element);
+
+    });
+
+}
+
+
 /**
  * ==========================================================
  * CREAR ELEMENTO DE UBICACIÓN
  * ==========================================================
  *
- * Crea un bloque completo para un lugar del evento.
+ * Crea una tarjeta completa para un lugar del evento.
  *
  * Recibe:
  *
@@ -31,6 +114,14 @@
  *  - Hora del evento
  *  - Dirección
  *  - Link de Google Maps
+ *
+ * IMPORTANTE:
+ *
+ * La animación se aplica a toda la tarjeta.
+ * No animamos sus elementos internos por separado.
+ *
+ * De esta manera, la iglesia y el salón aparecen
+ * como dos bloques independientes al desplazarnos.
  *
  * ==========================================================
  */
@@ -47,40 +138,27 @@ function createLocationItem(
     // CONTENEDOR DEL LUGAR
     // ======================================================
 
-    /*
-     * Creamos el bloque principal.
-     */
-
     const locationItem = document.createElement("div");
 
-
-    /*
-     * Asignamos la clase que utilizaremos
-     * para darle estilo.
-     */
-
-    locationItem.className = "location-item";
+    // Clase de diseño y clase de animación.
+    locationItem.classList.add(
+        "location-item",
+        "reveal-on-scroll"
+    );
 
 
     // ======================================================
     // IMAGEN
     // ======================================================
 
-    /*
-     * Creamos la imagen.
-     */
-
     const image = document.createElement("img");
-
-
-    /*
-     * Indicamos la ruta de la imagen.
-     */
 
     image.src = imageSrc;
 
     image.alt = placeName;
 
+    // Únicamente agregamos la clase visual.
+    // La animación pertenece a la tarjeta completa.
     image.className = "location-image";
 
 
@@ -88,16 +166,7 @@ function createLocationItem(
     // NOMBRE DEL LUGAR
     // ======================================================
 
-    /*
-     * Creamos el título del lugar.
-     */
-
     const name = document.createElement("h3");
-
-
-    /*
-     * Colocamos el nombre recibido.
-     */
 
     name.textContent = placeName;
 
@@ -106,161 +175,73 @@ function createLocationItem(
     // HORA
     // ======================================================
 
-    /*
-     * Creamos el elemento para la hora.
-     */
-
     const time = document.createElement("p");
-
-
-    /*
-     * Mostramos la hora.
-     */
 
     time.textContent = eventTime;
 
-
-    /*
-     * Clase específica para poder estilizar
-     * la hora posteriormente.
-     */
-
-    time.className = "location-time";
+    time.classList.add("location-time");
 
 
     // ======================================================
     // DIRECCIÓN
     // ======================================================
 
-    /*
-     * Creamos el párrafo de dirección.
-     */
-
     const addressText = document.createElement("p");
-
-
-    /*
-     * Colocamos la dirección.
-     */
 
     addressText.textContent = address;
 
-
-    /*
-     * Clase para la dirección.
-     */
-
-    addressText.className = "location-address";
+    addressText.classList.add("location-address");
 
 
     // ======================================================
     // BOTÓN GOOGLE MAPS
     // ======================================================
 
-    /*
-     * Creamos un enlace HTML.
-     *
-     * Utilizamos <a> porque queremos que el usuario
-     * pueda abrir Google Maps.
-     */
-
     const mapsButton = document.createElement("a");
-
-
-    /*
-     * Colocamos el enlace de Google Maps.
-     */
 
     mapsButton.href = mapsLink;
 
-
-    /*
-     * Indicamos que se abrirá en una pestaña nueva.
-     */
-
     mapsButton.target = "_blank";
-
-
-    /*
-     * Medida de seguridad recomendada al abrir
-     * una página externa en otra pestaña.
-     */
 
     mapsButton.rel = "noopener noreferrer";
 
-
-    /*
-     * Texto visible del botón.
-     */
-
     mapsButton.textContent = "📍 Cómo llegar";
 
-
-    /*
-     * Clase CSS del botón.
-     */
-
-    mapsButton.className = "maps-button";
+    mapsButton.classList.add("maps-button");
 
 
     // ======================================================
-    // CONSTRUIMOS EL ELEMENTO
+    // CONSTRUIMOS LA TARJETA
     // ======================================================
-
-    /*
-     * Agregamos la imagen.
-     */
 
     locationItem.appendChild(image);
 
-
-    /*
-     * Agregamos el nombre.
-     */
-
     locationItem.appendChild(name);
-
-
-    /*
-     * Agregamos la hora.
-     */
 
     locationItem.appendChild(time);
 
-
-    /*
-     * Agregamos la dirección.
-     */
-
     locationItem.appendChild(addressText);
-
-
-    /*
-     * Agregamos el botón de Google Maps.
-     */
 
     locationItem.appendChild(mapsButton);
 
 
-    // ======================================================
-    // DEVOLVEMOS EL ELEMENTO
-    // ======================================================
-
-    /*
-     * Devolvemos el bloque completo.
-     */
-
+    // Devolvemos la tarjeta completa.
     return locationItem;
 
 }
+
 
 /**
  * ==========================================================
  * CREAR LOCATION
  * ==========================================================
  *
- * @returns {HTMLElement}
+ * Construye la sección completa de ubicación.
  *
+ * @param {Function} onContinue
+ * Función que permite continuar a la siguiente pantalla.
+ *
+ * @returns {HTMLElement}
  * Devuelve la sección completa de ubicación.
  *
  * ==========================================================
@@ -272,60 +253,55 @@ export function createLocation(onContinue) {
     // SECCIÓN PRINCIPAL
     // ======================================================
 
-    /* Creamos la sección principal. */
-
     const section = document.createElement("section");
-
-    /* Identificador único de la sección.*/
 
     section.id = "location";
 
-
-    /* Clase principal para CSS. */
-
     section.className = "location";
+
 
     // ======================================================
     // CONTENEDOR
     // ======================================================
 
-    /* Creamos el contenedor interno. */
-
     const container = document.createElement("div");
 
-    /* Asignamos la clase del contenedor. */
-
     container.className = "location-container";
+
+
+    // ======================================================
+    // FLORITURA
+    // ======================================================
+
+    const ornamental_a = document.createElement("img");
+
+    ornamental_a.src = "assets/img/floritura_location.png";
+
+    ornamental_a.alt = "Detalle ornamental";
+
+    ornamental_a.classList.add(
+        "welcome-ornament",
+        "reveal-on-scroll"
+    );
+
 
     // ======================================================
     // TÍTULO
     // ======================================================
-    const ornamental_a = document.createElement("img");
-    // Indicamos la ruta donde se encuentra nuestra floritura.
-    ornamental_a.src = "assets/img/floritura_location.png";
-    // Texto alternativo para accesibilidad.
-    ornamental_a.alt = "Detalle ornamental";
-    // Asignamos una clase CSS para poder controlar su tamaño, posición y separación.
-    ornamental_a.className = "welcome-ornament";
 
-
-    /* Creamos el título principal. */
     const title = document.createElement("h2");
 
-    /* Texto que verá el invitado.  */
     title.textContent = "El lugar donde celebraremos nuestro amor";
 
-    /* Asignamos una clase específica. */
+    title.classList.add(
+        "location-title",
+        "reveal-on-scroll"
+    );
 
-    title.className = "location-title";
 
-        // ======================================================
+    // ======================================================
     // CEREMONIA
     // ======================================================
-
-    /*
-     * Creamos la información de la ceremonia.
-     */
 
     const ceremony = createLocationItem(
 
@@ -341,13 +317,10 @@ export function createLocation(onContinue) {
 
     );
 
-        // ======================================================
+
+    // ======================================================
     // RECEPCIÓN
     // ======================================================
-
-    /*
-     * Creamos la información de la recepción.
-     */
 
     const reception = createLocationItem(
 
@@ -363,108 +336,69 @@ export function createLocation(onContinue) {
 
     );
 
+
     // ======================================================
-// BOTÓN PARA CONTINUAR
-// ======================================================
+    // BOTÓN PARA CONTINUAR
+    // ======================================================
 
-/*
- * Creamos el botón que permitirá
- * continuar hacia la pantalla final
- * de la invitación.
- */
+    const continueButton = document.createElement("button");
 
-const continueButton = document.createElement("button");
+    continueButton.textContent = "Continuar ↓";
 
-
-/*
- * Texto que verá el invitado.
- */
-
-continueButton.textContent =
-    "Continuar ↓";
+    continueButton.classList.add(
+        "location-button",
+        "reveal-on-scroll"
+    );
 
 
-/*
- * Asignamos una clase específica
- * para poder darle estilo desde CSS.
- */
+    // ======================================================
+    // EVENTO DEL BOTÓN
+    // ======================================================
 
-continueButton.className = "location-button";
+    continueButton.addEventListener("click", () => {
+
+        // Comprobamos que exista la función de navegación.
+        if (typeof onContinue === "function") {
+
+            onContinue();
+
+        }
+
+    });
 
 
-// ======================================================
-// EVENTO DEL BOTÓN
-// ======================================================
-
-/*
- * Detectamos cuando el usuario
- * presiona el botón.
- */
-
-continueButton.addEventListener("click", () => {
-
-    /*
-     * Comprobamos que app.js haya enviado
-     * una función para continuar.
-     */
-
-    if (onContinue) {
-
-        /*
-         * Ejecutamos la función recibida.
-         */
-        onContinue();
-
-    }
-
-});
-
-        // ======================================================
+    // ======================================================
     // CONSTRUIMOS LA SECCIÓN
     // ======================================================
 
-    /*
-     * Agregamos el título principal.
-     */
     container.appendChild(ornamental_a);
+
     container.appendChild(title);
-
-
-    /*
-     * Agregamos la ceremonia.
-     */
 
     container.appendChild(ceremony);
 
-
-    /*
-     * Agregamos la recepción.
-     */
-
     container.appendChild(reception);
-
-    /*
-    * Agregamos el botón para continuar
-    * hacia la pantalla final.
-    */
 
     container.appendChild(continueButton);
 
-    /*
-     * Agregamos el contenedor
-     * a la sección principal.
-     */
 
+    // Agregamos el contenedor a la sección.
     section.appendChild(container);
+
+
+    // ======================================================
+    // ACTIVAMOS LAS ANIMACIONES
+    // ======================================================
+
+    // Se ejecuta después de agregar todos los elementos.
+    // El observador encontrará las dos tarjetas:
+    // iglesia y salón.
+    observeRevealElements(container);
 
 
     // ======================================================
     // DEVOLVEMOS LA SECCIÓN
     // ======================================================
-
-    /*
-     * Devolvemos la sección terminada.
-     */
 
     return section;
 

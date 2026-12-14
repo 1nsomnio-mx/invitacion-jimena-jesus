@@ -45,3 +45,77 @@ Flecha flotante
     }
 
 }
+
+
+/* ==========================================================
+   TRANSICIONES ENTRE PANTALLAS
+   Invitación Jimena & Jesús
+
+   Efecto elegante y discreto:
+   - Desvanecimiento.
+   - Movimiento vertical muy ligero.
+   ========================================================== */
+
+/* Estado normal de la aplicación */
+#app {
+    opacity: 1;
+    transform: translateY(0);
+
+    transition:
+        opacity 450ms ease,
+        transform 450ms ease;
+}
+
+/* La pantalla actual comienza a desaparecer */
+#app.screen-leaving {
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+}
+
+/* La siguiente pantalla comienza invisible */
+#app.screen-entering {
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+}
+
+/* Respetar la preferencia de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+    #app {
+        transition-duration: 1ms;
+    }
+}
+
+/* ==========================================================
+   ANIMACIONES DE APARICIÓN AL DESPLAZARSE
+   Invitación Jimena & Jesús
+
+   Los elementos comienzan invisibles y aparecen suavemente
+   cuando el usuario llega a ellos mediante el scroll.
+   ========================================================== */
+
+/* Estado inicial: elemento oculto */
+.reveal-on-scroll {
+    opacity: 0;
+    transform: translateY(40px);
+
+    transition:
+        opacity 800ms ease,
+        transform 800ms ease;
+}
+
+/* Estado visible: elemento aparece */
+.reveal-on-scroll.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Respetar la preferencia de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+    .reveal-on-scroll {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}

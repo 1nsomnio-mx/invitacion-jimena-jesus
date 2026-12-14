@@ -20,7 +20,7 @@
 // Sección para importar las diferentes páginas creadas
 import { createWelcome } from "../components/welcome.js";
 import { createStory } from "../components/story.js";
-import { clearScreen } from "./screenManager.js";
+import { clearScreen, waitForTransition } from "./screenManager.js";
 import { playMusic, createMusicButton } from "./music.js";
 import { createCountdown } from "../components/countdown.js";
 import { createLocation } from "../components/location.js";
@@ -36,7 +36,8 @@ const appState = { currentScreen: "WELCOME"};
 // REFERENCIAS DEL DOM
 // ==========================================================
 const app = document.querySelector("#app");
-
+// Evita que se ejecuten varias transiciones simultáneamente.
+let isTransitioning = false;
 // ==========================================================
 // NAVEGACION ENTRE PANTALLAS
 // ==========================================================
@@ -46,42 +47,68 @@ const app = document.querySelector("#app");
  *
  * @param {string} screen
  */
-function changeScreen(screen){
+
+/**
+ * ==========================================================
+ * CAMBIO DE PANTALLA
+ *
+ * 1. Bloquea nuevos clics.
+ * 2. Desvanece la pantalla actual.
+ * 3. Renderiza la siguiente pantalla.
+ * 4. Desplaza la página al inicio.
+ * 5. Muestra la nueva pantalla suavemente.
+ * ==========================================================
+ */
+
+async function changeScreen(screen) {
+
+    // Evitar clics repetidos durante una transición.
+    if (isTransitioning || appState.currentScreen === screen) {
+        return;
+    }
+
+    isTransitioning = true;
 
     console.log(`Cambiando pantalla a: ${screen}`);
 
-    // Comenzamos la transición de salida.
-    app.classList.add("screen-changing");
+    // PASO 1: Iniciar la salida de la pantalla actual.
+    app.classList.add("screen-leaving");
 
-    //Esperamos a que termine la animación antes de cambiar realmente el contenido.
-    setTimeout(() => {
+    // Esperar a que termine el desvanecimiento.
+    await waitForTransition(app);
 
-    // Actualizamos el estado de la aplicación.
+    // PASO 2: Actualizar el estado y renderizar.
     appState.currentScreen = screen;
 
-    // Mostramos en consola la pantalla actual.
     console.log(`Pantalla actual: ${screen}`);
 
-    // Renderizamos la nueva pantalla.
     render();
 
-    // Regresamos el navegador al inicio de la página.
+    // PASO 3: Regresar al inicio de la página.
     window.scrollTo({
         top: 0,
         behavior: "instant"
     });
 
+    // PASO 4: Preparar la entrada de la nueva pantalla.
+    app.classList.remove("screen-leaving");
+    app.classList.add("screen-entering");
 
-        // Permitimos que la nueva pantalla aparezca nuevamente.
+    // Preparar la espera antes de iniciar la animación.
+    const entranceTransition = waitForTransition(app);
+
+    // Iniciar la transición de entrada en el siguiente cuadro.
     requestAnimationFrame(() => {
-
-        app.classList.remove("screen-changing");
-
+        app.classList.remove("screen-entering");
     });
 
-    }, 800);
+    // Esperar a que termine la entrada.
+    await entranceTransition;
 
+    // Permitir nuevamente la navegación.
+    isTransitioning = false;
 }
+
 
 // ==========================================================
 // RENDERIZA LA PANTALLA ACTUAL
